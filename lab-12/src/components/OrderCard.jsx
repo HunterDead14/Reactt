@@ -65,9 +65,7 @@ export default function OrderCard({ order, onOpen }) {
           </li>
         ))}
       </ul>
-      {showStopNote && (
-        <p className="stop-note">Є позиції зі стоп-листа</p>
-      )}
+      {showStopNote && <p className="stop-note">Є позиції зі стоп-листа</p>}
       <div className="card-actions">
         {nextStep[order.status] && (
           <button

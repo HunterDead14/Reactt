@@ -1,9 +1,6 @@
 import { useReducer } from 'react'
 import { loadOrders } from '../data/orders.js'
-import {
-  QueueContext,
-  QueueDispatchContext,
-} from './queueContext.js'
+import { QueueContext, QueueDispatchContext } from './queueContext.js'
 import { createInitialState, queueReducer } from './queueReducer.js'
 import { createHistory, withUndo } from './withUndo.js'
 
