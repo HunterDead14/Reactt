@@ -1,7 +1,8 @@
 import { use, useEffect, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import { describeItem, priceOf } from '../data/menu.js'
-import { QueueDispatchContext } from '../model/queueContext.js'
+import { QueueDispatchContext, useQueue } from '../model/queueContext.js'
+import { selectOrder } from '../model/queueReducer.js'
 
 const statusTitle = {
   new: 'Нове',
@@ -12,18 +13,22 @@ const statusTitle = {
 
 /**
  * Панель «Деталі замовлення»: напої замовлення й поле для імені гостя.
- * Без замовлення (order — null чи undefined) не показує нічого.
+ * Отримує id замовлення, а саме замовлення читає з черги через useQueue():
+ * App більше не має черги. Без замовлення (orderId — null чи undefined) не
+ * показує нічого.
  */
-export default function OrderDetails({ order, onClose }) {
+export default function OrderDetails({ orderId, onClose }) {
+  const { queue } = useQueue()
+  const order = selectOrder(queue, orderId)
   const headingRef = useRef(null)
-  const orderId = order?.id
+  const openedId = order?.id
 
   // Щойно відкрито інше замовлення, фокус переходить на заголовок панелі:
   // так панель видно й на вузькому екрані, а програма зчитування з екрана
   // читає, що відкрилося.
   useEffect(() => {
-    if (orderId) headingRef.current.focus()
-  }, [orderId])
+    if (openedId) headingRef.current.focus()
+  }, [openedId])
 
   if (!order) return null
 
