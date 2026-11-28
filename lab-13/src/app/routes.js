@@ -6,7 +6,9 @@ import LoginPage from '../routes/login/LoginPage.jsx'
 import MoviePage from '../routes/movie/MoviePage.jsx'
 import MoviesPage from '../routes/movies/MoviesPage.jsx'
 import SchedulePage from '../routes/schedule/SchedulePage.jsx'
+import HydrateFallback from '../shared/components/HydrateFallback.jsx'
 import NotFoundPage from '../shared/components/NotFoundPage.jsx'
+import { guestOnly, requireUser } from './authMiddleware.js'
 import RootLayout from './RootLayout.jsx'
 
 // Маршрути сайту: масив об'єктів маршрутів React Router, з якого
@@ -20,22 +22,31 @@ export const routes = [
   {
     path: '/',
     Component: RootLayout,
+    // Поки працює middleware або завантажується код лінивої сторінки,
+    // React Router показує цей компонент. Без нього він пише попередження.
+    HydrateFallback,
     children: [
       { index: true, Component: MoviesPage },
       { path: 'movies/:movieId', Component: MoviePage },
       { path: 'schedule', Component: SchedulePage },
-      { path: 'login', Component: LoginPage },
-      // Кабінет — макет усередині макета: власний заголовок і меню над
-      // «Профілем» та «Моїми квитками».
+      { path: 'login', middleware: [guestOnly], Component: LoginPage },
+      // Маршрут без path нічого не додає до адреси: він лише запускає
+      // middleware перед кожним дочірнім маршрутом. Одна перевірка закриває
+      // і бронювання, і весь кабінет.
       {
-        path: 'account',
-        Component: AccountLayout,
+        middleware: [requireUser],
         children: [
-          { index: true, Component: ProfilePage },
-          { path: 'tickets', Component: TicketsPage },
+          {
+            path: 'account',
+            Component: AccountLayout,
+            children: [
+              { index: true, Component: ProfilePage },
+              { path: 'tickets', Component: TicketsPage },
+            ],
+          },
+          { path: 'booking/:sessionId', Component: BookingPage },
         ],
       },
-      { path: 'booking/:sessionId', Component: BookingPage },
       // Останній: збігається з будь-якою адресою, якої немає вище. Стоїть
       // усередині /, тож «Сторінку не знайдено» видно під шапкою сайту.
       { path: '*', Component: NotFoundPage },
