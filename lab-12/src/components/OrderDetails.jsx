@@ -1,7 +1,7 @@
-import { use, useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import { describeItem, priceOf } from '../data/menu.js'
-import { QueueDispatchContext, useQueue } from '../model/queueContext.js'
+import { useQueue, useQueueDispatch } from '../model/queueContext.js'
 import { selectOrder } from '../model/queueReducer.js'
 
 const statusTitle = {
@@ -75,7 +75,7 @@ export default function OrderDetails({ orderId, onClose }) {
 // кнопка, на яких був фокус, тому після збереження flushSync одразу оновлює
 // сторінку, а onSaved переводить фокус на заголовок панелі з новим ім'ям.
 function RenameForm({ customer, onSaved }) {
-  const dispatch = use(QueueDispatchContext)
+  const dispatch = useQueueDispatch()
 
   function handleSubmit(e) {
     e.preventDefault()

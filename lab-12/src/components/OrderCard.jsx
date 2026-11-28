@@ -1,14 +1,14 @@
-import { use, useId } from 'react'
+import { useId } from 'react'
 import { flushSync } from 'react-dom'
 import { describeItem, hasStopped } from '../data/menu.js'
-import { QueueDispatchContext } from '../model/queueContext.js'
+import { useQueueDispatch } from '../model/queueContext.js'
 import { useStopList } from '../model/stopListContext.js'
 
 // Кнопка наступного кроку в кожній колонці, крім «Видані».
 const nextStep = { new: 'Почати', brewing: 'Готово', ready: 'Видати' }
 
 export default function OrderCard({ order, onOpen }) {
-  const dispatch = use(QueueDispatchContext)
+  const dispatch = useQueueDispatch()
   const { stopped } = useStopList()
   const titleId = useId()
   const isBrewing = order.status === 'brewing'

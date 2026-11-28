@@ -1,34 +1,39 @@
 import { createContext, use } from 'react'
+import { useStore } from 'zustand'
+import { useShallow } from 'zustand/react/shallow'
 
 /**
- * Контексти черги замовлень і хуки, які їх читають.
- *
- * §4.4. Значення QueueContext — { queue, canUndo, canRedo }: стан черги
- * (present з історії) і чи є що скасувати й повторити. Значення
- * QueueDispatchContext — dispatch ред'юсера черги.
- *
- * §4.5. Хуки для компонентів. Кожен читає свій контекст, а якщо компонент
- * рендериться не всередині <QueueProvider>, кидає помилку, у тексті якої
- * названо QueueProvider.
+ * §4.9. Через контекст передається саме сховище Zustand, а не стан, як у
+ * посібнику Zustand «Initialize state with props». Компоненти читають
+ * сховище лише через хуки useQueue і useQueueDispatch.
  */
+export const QueueStoreContext = createContext(null)
 
-export const QueueContext = createContext(null)
-export const QueueDispatchContext = createContext(null)
+function useQueueStore(hookName) {
+  const store = use(QueueStoreContext)
+  if (store === null) {
+    throw new Error(`${hookName} must be used within a QueueProvider`)
+  }
+  return store
+}
 
 /** { queue, canUndo, canRedo } з найближчого QueueProvider. */
 export function useQueue() {
-  const value = use(QueueContext)
-  if (value === null) {
-    throw new Error('useQueue must be used within a QueueProvider')
-  }
-  return value
+  const store = useQueueStore('useQueue')
+  // Селектор повертає новий об'єкт, тому useShallow порівнює його поля
+  // поверхнево: без нього React нескінченно бачив би новий snapshot.
+  return useStore(
+    store,
+    useShallow((state) => ({
+      queue: state.history.present,
+      canUndo: state.history.past.length > 0,
+      canRedo: state.history.future.length > 0,
+    })),
+  )
 }
 
 /** dispatch ред'юсера черги з найближчого QueueProvider. */
 export function useQueueDispatch() {
-  const dispatch = use(QueueDispatchContext)
-  if (dispatch === null) {
-    throw new Error('useQueueDispatch must be used within a QueueProvider')
-  }
-  return dispatch
+  const store = useQueueStore('useQueueDispatch')
+  return useStore(store, (state) => state.dispatch)
 }
