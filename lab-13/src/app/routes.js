@@ -1,7 +1,5 @@
 import AccountLayout from '../routes/account/AccountLayout.jsx'
 import ProfilePage from '../routes/account/ProfilePage.jsx'
-import TicketsPage from '../routes/account/TicketsPage.jsx'
-import BookingPage from '../routes/booking/BookingPage.jsx'
 import LoginPage from '../routes/login/LoginPage.jsx'
 import MoviePage from '../routes/movie/MoviePage.jsx'
 import MoviesPage from '../routes/movies/MoviesPage.jsx'
@@ -41,10 +39,24 @@ export const routes = [
             Component: AccountLayout,
             children: [
               { index: true, Component: ProfilePage },
-              { path: 'tickets', Component: TicketsPage },
+              {
+                path: 'tickets',
+                // Код «Моїх квитків» — окремий файл збірки, який браузер
+                // завантажує, лише коли сторінку відкривають.
+                lazy: {
+                  Component: async () =>
+                    (await import('../routes/account/TicketsPage.jsx')).default,
+                },
+              },
             ],
           },
-          { path: 'booking/:sessionId', Component: BookingPage },
+          {
+            path: 'booking/:sessionId',
+            lazy: {
+              Component: async () =>
+                (await import('../routes/booking/BookingPage.jsx')).default,
+            },
+          },
         ],
       },
       // Останній: збігається з будь-якою адресою, якої немає вище. Стоїть
