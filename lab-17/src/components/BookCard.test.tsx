@@ -1,9 +1,10 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import type { Book } from '../types'
 import { BookCard } from './BookCard'
 
-const book = {
+const book: Book = {
   id: 'cosmos',
   title: 'Космос',
   author: 'Карл Саган',
@@ -11,7 +12,10 @@ const book = {
   genre: 'science',
 }
 
-function renderCard(isFavorite, onToggleFavorite = vi.fn()) {
+function renderCard(
+  isFavorite: boolean,
+  onToggleFavorite: (id: string) => void = vi.fn(),
+) {
   return render(
     <BookCard
       book={book}

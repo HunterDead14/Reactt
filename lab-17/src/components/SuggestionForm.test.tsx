@@ -2,12 +2,19 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { expectNoAxeViolations } from '../../tests/axe'
+import type { Suggestion } from '../types'
 import { SuggestionForm } from './SuggestionForm'
+
+function createOnSubmit() {
+  return vi
+    .fn<(suggestion: Suggestion) => Promise<void>>()
+    .mockResolvedValue(undefined)
+}
 
 describe('SuggestionForm', () => {
   it('позначає кожне поле невалідним після порожнього надсилання', async () => {
     const user = userEvent.setup()
-    render(<SuggestionForm onSubmit={vi.fn().mockResolvedValue(undefined)} />)
+    render(<SuggestionForm onSubmit={createOnSubmit()} />)
 
     await user.click(screen.getByRole('button', { name: 'Запропонувати' }))
 
@@ -26,7 +33,7 @@ describe('SuggestionForm', () => {
 
   it('не надсилає форму без автора', async () => {
     const user = userEvent.setup()
-    const onSubmit = vi.fn().mockResolvedValue(undefined)
+    const onSubmit = createOnSubmit()
     render(<SuggestionForm onSubmit={onSubmit} />)
 
     await user.type(screen.getByLabelText('Назва'), 'Космос')
@@ -39,7 +46,7 @@ describe('SuggestionForm', () => {
 
   it('надсилає заповнену форму і показує подяку', async () => {
     const user = userEvent.setup()
-    const onSubmit = vi.fn().mockResolvedValue(undefined)
+    const onSubmit = createOnSubmit()
     render(<SuggestionForm onSubmit={onSubmit} />)
 
     await user.type(screen.getByLabelText('Назва'), 'Космос')
@@ -60,9 +67,7 @@ describe('SuggestionForm', () => {
 
   it('не має порушень доступності з показаними помилками', async () => {
     const user = userEvent.setup()
-    const { container } = render(
-      <SuggestionForm onSubmit={vi.fn().mockResolvedValue(undefined)} />,
-    )
+    const { container } = render(<SuggestionForm onSubmit={createOnSubmit()} />)
 
     await user.click(screen.getByRole('button', { name: 'Запропонувати' }))
     await expectNoAxeViolations(container)
